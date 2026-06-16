@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1565C0">
+<meta name="description" content="Plataforma Educativa IED El Pando - Las Montañas del Pando">
+<title>IED El Pando - Plataforma Educativa</title>
+<link rel="manifest" href="#" id="manifest-link">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap');
+
+  :root {
+    --azul-oscuro: #1565C0;
+    --azul-medio: #1976D2;
+    --azul-cielo: #42A5F5;
+    --azul-claro: #BBDEFB;
+    --azul-muy-claro: #E3F2FD;
+    --blanco: #FFFFFF;
+    --gris-claro: #F5F7FA;
+    --gris-texto: #555;
+    --rojo: #D32F2F;
+    --verde: #2E7D32;
+    --dorado: #F9A825;
+    --sombra: 0 4px 20px rgba(21,101,192,0.15);
+    --sombra-hover: 0 8px 30px rgba(21,101,192,0.25);
+    --radio: 14px;
+    --radio-sm: 8px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--gris-claro);
+    color: #222;
+    min-height: 100vh;
+  }
+
+  /* ===== PANTALLA DE CARGA ===== */
+  #loading-screen {
+    position:fixed; inset:0; background: linear-gradient(135deg, #1565C0 0%, #42A5F5 100%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    z-index:9999; color:white;
+  }
+  .loading-logo { width:120px; margin-bottom:24px; filter: drop-shadow(0 4px 16px rgba(0,0,0,0.3)); animation: pulse 1.5s ease-in-out infinite; }
+  .loading-title { font-size:1.6rem; font-weight:800; margin-bottom:6px; text-align:center; }
+  .loading-sub { font-size:0.95rem; opacity:0.85; margin-bottom:32px; text-align:center; }
+  .loading-bar-wrap { width:260px; height:8px; background:rgba(255,255,255,0.25); border-radius:99px; overflow:hidden; }
+  .loading-bar { height:100%; background:white; border-radius:99px; width:0%; transition:width 0.3s ease; }
+  .loading-pct { margin-top:12px; font-size:0.9rem; opacity:0.8; }
+  .loading-msg { margin-top:8px; font-size:0.8rem; opacity:0.7; height:20px; }
+  @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.05);} }
+
+  /* ===== LOGIN ===== */
+  #login-screen {
+    display:none; min-height:100vh;
+    background: linear-gradient(160deg, #E3F2FD 0%, #BBDEFB 50%, #90CAF9 100%);
+    align-items:center; justify-content:center; flex-direction:column; padding:20px;
+  }
+  .login-card {
+    background:white; border-radius:24px; padding:40px 36px;
+    box-shadow: 0 20px 60px rgba(21,101,192,0.2);
+    width:100%; max-width:420px; text-align:center;
+  }
+  .login-header { display:flex; align-items:center; gap:14px; margin-bottom:28px; }
+  .login-logo { width:64px; height:64px; object-fit:contain; }
+  .login-school-info { text-align:left; }
+  .login-school-name { font-size:1rem; font-weight:800; color:var(--azul-oscuro); line-height:1.2; }
+  .login-school-sub { font-size:0.75rem; color:var(--azul-cielo); font-weight:600; margin-top:2px; }
+  .login-welcome { font-size:1.3rem; font-weight:700; color:#333; margin-bottom:6px; }
+  .login-desc { font-size:0.85rem; color:#888; margin-bottom:28px; }
+  .form-group { margin-bottom:18px; text-align:left; }
+  .form-group label { font-size:0.82rem; font-weight:700; color:var(--azul-oscuro); display:block; margin-bottom:6px; }
+  .form-group input {
+    width:100%; padding:12px 16px; border:2px solid var(--azul-claro);
+    border-radius:var(--radio-sm); font-size:0.95rem; font-family:'Nunito',sans-serif;
+    transition:border-color 0.2s; outline:none; background:var(--azul-muy-claro);
+  }
+  .form-group input:focus { border-color:var(--azul-medio); background:white; }
+  .btn-login {
+    width:100%; padding:14px; background:linear-gradient(135deg, var(--azul-oscuro), var(--azul-cielo));
+    color:white; border:none; border-radius:var(--radio-sm); font-size:1rem; font-weight:700;
+    cursor:pointer; font-family:'Nunito',sans-serif; transition:all 0.2s; margin-top:4px;
+  }
+  .btn-login:hover { transform:translateY(-2px); box-shadow:var(--sombra-hover); }
+  .install-banner {
+    margin-top:20px; padding:14px 16px; background:var(--azul-muy-claro);
+    border-radius:var(--radio-sm); border:2px dashed var(--azul-cielo);
+    display:none; align-items:center; gap:10px; cursor:pointer;
+  }
+  .install-banner.show { display:flex; }
+  .install-banner span { font-size:0.85rem; color:var(--azul-oscuro); font-weight:600; flex:1; text-align:left; }
+  .btn-install { padding:8px 16px; background:var(--azul-oscuro); color:white; border:none; border-radius:6px; font-size:0.8rem; font-weight:700; cursor:pointer; font-family:'Nunito',sans-serif; white-space:nowrap; }
+  .login-error { color:var(--rojo); font-size:0.82rem; margin-top:8px; display:none; }
+
+  /* ===== DASHBOARD ===== */
+  #app { display:none; min-height:100vh; flex-direction:column; }
+
+  /* HEADER */
+  .app-header {
+    background:linear-gradient(135deg, var(--azul-oscuro) 0%, var(--azul-medio) 100%);
+    color:white; padding:0 24px; height:64px; display:flex; align-items:center;
+    justify-content:space-between; box-shadow:0 2px 12px rgba(0,0,0,0.15); position:sticky; top:0; z-index:100;
+  }
+  .header-left { display:flex; align-items:center; gap:12px; }
+  .header-logo { width:40px; height:40px; object-fit:contain; filter:brightness(0) invert(1); }
+  .header-school { }
+  .header-school-name { font-size:0.95rem; font-weight:800; line-height:1.1; }
+  .header-school-sub { font-size:0.7rem; opacity:0.75; }
+  .header-right { display:flex; align-items:center; gap:12px; }
+  .user-badge { background:rgba(255,255,255,0.15); padding:6px 14px; border-radius:99px; font-size:0.82rem; font-weight:600; }
+  .btn-logout { background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); color:white; padding:6px 14px; border-radius:99px; font-size:0.82rem; font-weight:600; cursor:pointer; font-family:'Nunito',sans-serif; transition:all 0.2s; }
+  .btn-logout:hover { background:rgba(255,255,255,0.25); }
+  .menu-toggle { display:none; background:none; border:none; color:white; font-size:1.4rem; cursor:pointer; }
+
+  /* LAYOUT */
+  .app-body { display:flex; flex:1; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width:240px; background:white; box-shadow:2px 0 12px rgba(0,0,0,0.07);
+    display:flex; flex-direction:column; min-height:calc(100vh - 64px);
+    position:sticky; top:64px; height:calc(100vh - 64px); overflow-y:auto;
+  }
+  .sidebar-section { padding:16px 12px 8px; }
+  .sidebar-section-title { font-size:0.68rem; font-weight:800; color:#aaa; letter-spacing:1.2px; text-transform:uppercase; padding:0 8px; margin-bottom:6px; }
+  .nav-item {
+    display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:var(--radio-sm);
+    cursor:pointer; transition:all 0.15s; font-size:0.88rem; font-weight:600; color:var(--gris-texto);
+    margin-bottom:2px;
+  }
+  .nav-item:hover { background:var(--azul-muy-claro); color:var(--azul-oscuro); }
+  .nav-item.active { background:var(--azul-muy-claro); color:var(--azul-oscuro); }
+  .nav-item .nav-icon { font-size:1.1rem; width:22px; text-align:center; }
+
+  /* MAIN CONTENT */
+  .main-content { flex:1; padding:24px; overflow-y:auto; }
+  .page { display:none; }
+  .page.active { display:block; }
+
+  /* PAGE HEADER */
+  .page-header { margin-bottom:24px; }
+  .page-title { font-size:1.5rem; font-weight:800; color:var(--azul-oscuro); }
+  .page-subtitle { font-size:0.88rem; color:#888; margin-top:4px; }
+
+  /* CARDS */
+  .card {
+    background:white; border-radius:var(--radio); padding:24px;
+    box-shadow:var(--sombra); margin-bottom:20px;
+  }
+  .card-title { font-size:1rem; font-weight:800; color:var(--azul-oscuro); margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+
+  /* STATS GRID */
+  .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:16px; margin-bottom:24px; }
+  .stat-card {
+    background:white; border-radius:var(--radio); padding:20px;
+    box-shadow:var(--sombra); display:flex; flex-direction:column; gap:8px;
+    border-left:4px solid var(--azul-cielo);
+  }
+  .stat-icon { font-size:1.8rem; }
+  .stat-value { font-size:1.8rem; font-weight:800; color:var(--azul-oscuro); }
+  .stat-label { font-size:0.78rem; color:#888; font-weight:600; }
+
+  /* BUTTONS */
+  .btn { padding:10px 20px; border:none; border-radius:var(--radio-sm); font-size:0.88rem; font-weight:700; cursor:pointer; font-family:'Nunito',sans-serif; transition:all 0.2s; display:inline-flex; align-items:center; gap:6px; }
+  .btn-primary { background:var(--azul-oscuro); color:white; }
+  .btn-primary:hover { background:var(--azul-medio); transform:translateY(-1px); }
+  .btn-secondary { background:var(--azul-muy-claro); color:var(--azul-oscuro); }
+  .btn-secondary:hover { background:var(--azul-claro); }
+  .btn-danger { background:#FFEBEE; color:var(--rojo); }
+  .btn-danger:hover { background:#FFCDD2; }
+  .btn-success { background:#E8F5E9; color:var(--verde); }
+  .btn-success:hover { background:#C8E6C9; }
+  .btn-sm { padding:6px 14px; font-size:0.8rem; }
+
+  /* FORMS */
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .form-field { margin-bottom:16px; }
+  .form-field label { display:block; font-size:0.82rem; font-weight:700; color:var(--azul-oscuro); margin-bottom:6px; }
+  .form-field input, .form-field select, .form-field textarea {
+    width:100%; padding:10px 14px; border:2px solid #e0e0e0; border-radius:var(--radio-sm);
+    font-size:0.9rem; font-family:'Nunito',sans-serif; outline:none; transition:border-color 0.2s;
+  }
+  .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color:var(--azul-cielo); }
+  .form-field textarea { resize:vertical; min-height:80px; }
+  .form-field.full { grid-column:1/-1; }
+
+  /* TABLE */
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+  th { background:var(--azul-muy-claro); color:var(--azul-oscuro); font-weight:800; padding:12px 14px; text-align:left; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.5px; }
+  td { padding:12px 14px; border-bottom:1px solid #f0f0f0; vertical-align:middle; }
+  tr:hover td { background:#fafafa; }
+  .badge { display:inline-block; padding:3px 10px; border-radius:99px; font-size:0.75rem; font-weight:700; }
+  .badge-blue { background:var(--azul-muy-claro); color:var(--azul-oscuro); }
+  .badge-green { background:#E8F5E9; color:var(--verde); }
+  .badge-red { background:#FFEBEE; color:var(--rojo); }
+  .badge-gold { background:#FFF8E1; color:#F57F17; }
+
+  /* NOTA CELL */
+  .nota-input { width:70px; text-align:center; padding:6px; border:2px solid #e0e0e0; border-radius:6px; font-family:'Nunito',sans-serif; font-weight:700; font-size:0.9rem; }
+  .nota-input:focus { outline:none; border-color:var(--azul-cielo); }
+  .nota-roja { background:#FFEBEE !important; color:#222 !important; border-color:#FFCDD2 !important; }
+  .nota-verde { background:#E8F5E9 !important; border-color:#C8E6C9 !important; }
+
+  /* MODAL */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:500; align-items:center; justify-content:center; padding:20px; }
+  .modal-overlay.open { display:flex; }
+  .modal { background:white; border-radius:var(--radio); padding:28px; max-width:600px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.3); }
+  .modal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+  .modal-title { font-size:1.1rem; font-weight:800; color:var(--azul-oscuro); }
+  .modal-close { background:none; border:none; font-size:1.4rem; cursor:pointer; color:#aaa; }
+
+  /* TABS */
+  .tabs { display:flex; gap:4px; border-bottom:2px solid var(--azul-claro); margin-bottom:20px; }
+  .tab { padding:10px 18px; border:none; background:none; font-family:'Nunito',sans-serif; font-size:0.88rem; font-weight:700; color:#aaa; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-2px; transition:all 0.2s; border-radius:var(--radio-sm) var(--radio-sm) 0 0; }
+  .tab.active { color:var(--azul-oscuro); border-bottom-color:var(--azul-oscuro); background:var(--azul-muy-claro); }
+  .tab-content { display:none; }
+  .tab-content.active { display:block; }
+
+  /* BOLETIN */
+  .boletin-preview {
+    border:2px solid var(--azul-claro); border-radius:var(--radio); padding:24px;
+    font-family:'Poppins',sans-serif; background:white;
+  }
+  .boletin-header { text-align:center; border-bottom:2px solid var(--azul-claro); padding-bottom:16px; margin-bottom:16px; }
+  .boletin-logo { width:60px; margin:0 auto 8px; display:block; }
+  .boletin-school { font-size:0.9rem; font-weight:700; color:var(--azul-oscuro); }
+  .boletin-periodo { font-size:0.78rem; color:#888; margin-top:4px; }
+  .boletin-student { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px; font-size:0.82rem; }
+  .boletin-student span { color:#555; } .boletin-student strong { color:#222; }
+  .boletin-table { width:100%; border-collapse:collapse; font-size:0.82rem; margin-bottom:16px; }
+  .boletin-table th { background:var(--azul-oscuro); color:white; padding:8px 10px; text-align:left; }
+  .boletin-table td { padding:7px 10px; border-bottom:1px solid #eee; }
+  .boletin-table tr:nth-child(even) td { background:#f8f9ff; }
+  .nota-reprobada { background:#FFEBEE; color:#222; font-weight:700; }
+  .nota-aprobada { color:var(--verde); font-weight:700; }
+  .boletin-obs { border:1px solid #eee; border-radius:8px; padding:12px; font-size:0.82rem; color:#555; margin-bottom:16px; }
+  .boletin-firma { display:flex; justify-content:space-around; margin-top:24px; }
+  .firma-box { text-align:center; }
+  .firma-line { width:120px; border-top:1px solid #333; margin:0 auto 4px; }
+  .firma-label { font-size:0.72rem; color:#888; }
+
+  /* NOTICIAS */
+  .noticia-card {
+    border-left:4px solid var(--azul-cielo); padding:16px; background:var(--azul-muy-claro);
+    border-radius:0 var(--radio-sm) var(--radio-sm) 0; margin-bottom:12px;
+  }
+  .noticia-titulo { font-weight:800; color:var(--azul-oscuro); margin-bottom:4px; }
+  .noticia-fecha { font-size:0.75rem; color:#888; margin-bottom:6px; }
+  .noticia-texto { font-size:0.88rem; color:#555; }
+
+  /* HIMNO */
+  .himno-content { background:var(--azul-muy-claro); border-radius:var(--radio); padding:24px; white-space:pre-wrap; font-size:0.9rem; line-height:1.9; color:#333; border:2px solid var(--azul-claro); min-height:200px; }
+  .himno-playing { animation: himnoGlow 2s ease-in-out infinite; }
+  @keyframes himnoGlow { 0%,100%{border-color:var(--azul-claro);} 50%{border-color:var(--azul-cielo); box-shadow:0 0 12px rgba(66,165,245,0.3);} }
+
+  /* AI CHAT */
+  .ai-chat { height:380px; border:2px solid var(--azul-claro); border-radius:var(--radio); display:flex; flex-direction:column; overflow:hidden; }
+  .ai-messages { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:12px; }
+  .ai-msg { padding:10px 14px; border-radius:12px; max-width:85%; font-size:0.88rem; line-height:1.5; }
+  .ai-msg.bot { background:var(--azul-muy-claro); color:#222; align-self:flex-start; border-bottom-left-radius:4px; }
+  .ai-msg.user { background:var(--azul-oscuro); color:white; align-self:flex-end; border-bottom-right-radius:4px; }
+  .ai-msg.loading { color:#888; font-style:italic; }
+  .ai-input-row { display:flex; gap:8px; padding:12px; border-top:2px solid var(--azul-claro); background:#fafafa; }
+  .ai-input { flex:1; padding:10px 14px; border:2px solid var(--azul-claro); border-radius:var(--radio-sm); font-family:'Nunito',sans-serif; font-size:0.9rem; outline:none; }
+  .ai-input:focus { border-color:var(--azul-cielo); }
+  .btn-ai-send { padding:10px 18px; background:var(--azul-oscuro); color:white; border:none; border-radius:var(--radio-sm); font-family:'Nunito',sans-serif; font-weight:700; font-size:0.9rem; cursor:pointer; }
+
+  /* MATRICULA */
+  .matricula-section { background:var(--azul-muy-claro); border-radius:var(--radio-sm); padding:16px; margin-bottom:20px; }
+  .matricula-section-title { font-size:0.85rem; font-weight:800; color:var(--azul-oscuro); margin-bottom:12px; text-transform:uppercase; letter-spacing:0.5px; border-bottom:2px solid var(--azul-claro); padding-bottom:8px; }
+
+  /* PERSONALIZACION */
+  .color-preview { width:40px; height:40px; border-radius:8px; border:2px solid #ddd; cursor:pointer; }
+  .color-row { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .color-row label { font-size:0.85rem; font-weight:600; color:#555; min-width:160px; }
+
+  /* LOGROS */
+  .logro-card { background:white; border-radius:var(--radio-sm); padding:16px; border-left:4px solid var(--dorado); box-shadow:0 2px 8px rgba(0,0,0,0.07); margin-bottom:12px; display:flex; align-items:center; gap:14px; }
+  .logro-icon { font-size:1.8rem; }
+  .logro-title { font-weight:700; color:#333; }
+  .logro-desc { font-size:0.8rem; color:#888; margin-top:2px; }
+
+  /* SEGUIMIENTO */
+  .seguimiento-row { display:flex; align-items:flex-start; gap:12px; padding:14px 0; border-bottom:1px solid #f0f0f0; }
+  .seg-date { font-size:0.75rem; color:#aaa; width:80px; flex-shrink:0; margin-top:2px; }
+  .seg-content { flex:1; }
+  .seg-tipo { display:inline-block; font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:99px; margin-bottom:4px; }
+  .seg-texto { font-size:0.85rem; color:#555; }
+
+  /* RESPONSIVE */
+  @media(max-width:768px) {
+    .sidebar { position:fixed; left:-260px; top:64px; z-index:200; transition:left 0.3s; height:calc(100vh - 64px); }
+    .sidebar.open { left:0; }
+    .menu-toggle { display:block; }
+    .form-row { grid-template-columns:1fr; }
+    .stats-grid { grid-template-columns:1fr 1fr; }
+    .header-school-sub { display:none; }
+  }
+
+  /* TOAST */
+  .toast { position:fixed; bottom:24px; right:24px; background:var(--azul-oscuro); color:white; padding:14px 20px; border-radius:var(--radio-sm); font-size:0.88rem; font-weight:600; z-index:9999; opacity:0; transform:translateY(20px); transition:all 0.3s; pointer-events:none; max-width:320px; }
+  .toast.show { opacity:1; transform:translateY(0); }
+  .toast.error { background:var(--rojo); }
+  .toast.success { background:var(--verde); }
+
+  /* EMPTY STATE */
+  .empty-state { text-align:center; padding:40px; color:#aaa; }
+  .empty-state .empty-icon { font-size:3rem; margin-bottom:12px; }
+  .empty-state p { font-size:0.9rem; }
+
+  /* SEARCH */
+  .search-input { padding:10px 14px; border:2px solid var(--azul-claro); border-radius:var(--radio-sm); font-family:'Nunito',sans-serif; font-size:0.88rem; outline:none; width:240px; }
+  .search-input:focus { border-color:var(--azul-cielo); }
+
+  .toolbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:10px; }
+
+  /* EXCEL GRID */
+  .excel-grid { overflow:auto; border:2px solid var(--azul-claro); border-radius:var(--radio-sm); }
+  .excel-grid table { border-collapse:collapse; min-width:100%; }
+  .excel-grid th { background:var(--azul-oscuro); color:white; padding:8px 12px; font-size:0.78rem; border:1px solid rgba(255,255,255,0.2); min-width:100px; white-space:nowrap; }
+  .excel-grid td { border:1px solid #e0e0e0; padding:0; }
+  .excel-grid td input { width:100%; height:100%; padding:7px 10px; border:none; outline:none; font-family:'Nunito',sans-serif; font-size:0.85rem; background:transparent; }
+  .excel-grid td input:focus { background:#EBF5FB; }
+  .excel-grid .row-header { background:var(--azul-muy-claro); font-weight:700; color:var(--azul-oscuro); font-size:0.78rem; text-align:center; padding:7px 10px; min-width:40px; border:1px solid #ccc; }
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='white' stroke='%231565C0' stroke-width='3'/%3E%3Ctext x='50' y='58' text-anchor='middle' font-size='36' fill='%231565C0'%3E🏫%3C/text%3E%3C/svg%3E" class="loading-logo" alt="Logo">
+  <div class="loading-title">IED El Pando</div>
+  <div class="loading-sub">Las Montañas del Pando</div>
+  <div class="loading-bar-wrap"><div class="loading-bar" id="loading-bar"></div></div>
+  <div class="loading-pct" id="loading-pct">0%</div>
+  <div class="loading-msg" id="loading-msg">Iniciando plataforma...</div>
+</div>
+
+<!-- LOGIN -->
+<div id="login-screen" style="display:none;">
+  <div class="login-card">
+    <div class="login-header">
+      <img id="login-logo-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23E3F2FD' stroke='%231565C0' stroke-width='3'/%3E%3Ctext x='50' y='60' text-anchor='middle' font-size='40' fill='%231565C0'%3E🏫%3C/text%3E%3C/svg%3E" class="login-logo" alt="Logo IED">
+      <div class="login-school-info">
+        <div class="login-school-name" id="school-name-login">Institución Educativa<br>Distrital El Pando</div>
+        <div class="login-school-sub">Las Montañas del Pando</div>
+      </div>
+    </div>
+    <div class="login-welcome">¡Bienvenido! 👋</div>
+    <div class="login-desc">Ingresa tus datos para acceder a la plataforma</div>
+    <div class="form-group">
+      <label>Usuario</label>
+      <input type="text" id="login-user" placeholder="Tu nombre de usuario" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <div class="login-error" id="login-error">❌ Usuario o contraseña incorrectos</div>
+    <button class="btn-login" onclick="doLogin()">🔑 Ingresar a la Plataforma</button>
+    <div class="install-banner" id="install-banner" onclick="installPWA()">
+      <span>📲 Instalar como aplicación en tu dispositivo</span>
+      <button class="btn-install">Instalar</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-left">
+      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+      <img id="header-logo-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='white' stroke='%231565C0' stroke-width='3'/%3E%3Ctext x='50' y='60' text-anchor='middle' font-size='36' fill='%231565C0'%3E🏫%3C/text%3E%3C/svg%3E" class="header-logo" alt="Logo">
+      <div class="header-school">
+        <div class="header-school-name" id="school-name-header">IED El Pando</div>
+        <div class="header-school-sub">Las Montañas del Pando</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="user-badge" id="user-badge">👤 Omar</span>
+      <button class="btn-logout" onclick="logout()">Salir</button>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <!-- SIDEBAR -->
+    <nav class="sidebar" id="sidebar">
+      <div id="admin-nav" style="display:none;">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Principal</div>
+          <div class="nav-item active" onclick="showPage('inicio')"><span class="nav-icon">🏠</span>Inicio</div>
+          <div class="nav-item" onclick="showPage('noticias')"><span class="nav-icon">📰</span>Noticias</div>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Académico</div>
+          <div class="nav-item" onclick="showPage('notas')"><span class="nav-icon">📊</span>Notas</div>
+          <div class="nav-item" onclick="showPage('boletines')"><span class="nav-icon">📋</span>Boletines</div>
+          <div class="nav-item" onclick="showPage('logros')"><span class="nav-icon">🏆</span>Logros</div>
+          <div class="nav-item" onclick="showPage('seguimientos')"><span class="nav-icon">📌</span>Seguimientos</div>
+          <div class="nav-item" onclick="showPage('materias')"><span class="nav-icon">📚</span>Materias</div>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Administrativo</div>
+          <div class="nav-item" onclick="showPage('matricula')"><span class="nav-icon">📝</span>Matrícula</div>
+          <div class="nav-item" onclick="showPage('usuarios')"><span class="nav-icon">👥</span>Usuarios</div>
+          <div class="nav-item" onclick="showPage('plantillas')"><span class="nav-icon">📑</span>Plantillas Excel</div>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Extras</div>
+          <div class="nav-item" onclick="showPage('himno')"><span class="nav-icon">🎵</span>Himno</div>
+          <div class="nav-item" onclick="showPage('ia')"><span class="nav-icon">🤖</span>IA Educativa</div>
+          <div class="nav-item" onclick="showPage('personalizar')"><span class="nav-icon">🎨</span>Personalizar</div>
+        </div>
+      </div>
+      <div id="student-nav" style="display:none;">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Mi Portal</div>
+          <div class="nav-item active" onclick="showPage('mi-inicio')"><span class="nav-icon">🏠</span>Inicio</div>
+          <div class="nav-item" onclick="showPage('mis-notas')"><span class="nav-icon">📊</span>Mis Notas</div>
+          <div class="nav-item" onclick="showPage('mis-boletines')"><span class="nav-icon">📋</span>Mis Boletines</div>
+          <div class="nav-item" onclick="showPage('mis-logros')"><span class="nav-icon">🏆</span>Mis Logros</div>
+          <div class="nav-item" onclick="showPage('mis-seguimientos')"><span class="nav-icon">📌</span>Mis Seguimientos</div>
+          <div class="nav-item" onclick="showPage('himno')"><span class="nav-icon">🎵</span>Himno del Colegio</div>
+          <div class="nav-item" onclick="showPage('mi-perfil')"><span class="nav-icon">👤</span>Mi Perfil</div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN -->
+    <main class="main-content">
+
+      <!-- ======= INICIO ADMIN ======= -->
+      <div class="page active" id="page-inicio">
+        <div class="page-header">
+          <div class="page-title" id="welcome-title">¡Bienvenido, Omar! 👋</div>
+          <div class="page-subtitle">Panel de Administración — IED El Pando</div>
+        </div>
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-value" id="stat-estudiantes">0</div><div class="stat-label">Estudiantes</div></div>
+          <div class="stat-card" style="border-color:var(--verde)"><div class="stat-icon">📚</div><div class="stat-value" id="stat-materias">0</div><div class="stat-label">Materias</div></div>
+          <div class="stat-card" style="border-color:var(--dorado)"><div class="stat-icon">📰</div><div class="stat-value" id="stat-noticias">0</div><div class="stat-label">Noticias</div></div>
+          <div class="stat-card" style="border-color:var(--rojo)"><div class="stat-icon">📋</div><div class="stat-value" id="stat-matriculas">0</div><div class="stat-label">Matrículas</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🚀 Accesos rápidos</div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button class="btn btn-primary" onclick="showPage('notas')">📊 Gestionar Notas</button>
+            <button class="btn btn-secondary" onclick="showPage('boletines')">📋 Ver Boletines</button>
+            <button class="btn btn-secondary" onclick="showPage('usuarios')">👥 Gestionar Usuarios</button>
+            <button class="btn btn-secondary" onclick="showPage('matricula')">📝 Nueva Matrícula</button>
+            <button class="btn btn-secondary" onclick="showPage('noticias')">📰 Publicar Noticia</button>
+            <button class="btn btn-secondary" onclick="showPage('ia')">🤖 IA Educativa</button>
+          </div>
+        </div>
+        <div class="card" id="noticias-recientes">
+          <div class="card-title">📰 Últimas noticias</div>
+          <div id="noticias-home"></div>
+        </div>
+      </div>
+
+      <!-- ======= NOTICIAS ======= -->
+      <div class="page" id="page-noticias">
+        <div class="page-header">
+          <div class="page-title">📰 Noticias Institucionales</div>
+          <div class="page-subtitle">Publica y gestiona las noticias del colegio</div>
+        </div>
+        <div class="card">
+          <div class="card-title">➕ Publicar nueva noticia</div>
+          <div class="form-row">
+            <div class="form-field"><label>Título</label><input type="text" id="noticia-titulo" placeholder="Título de la noticia"></div>
+            <div class="form-field"><label>Fecha</label><input type="date" id="noticia-fecha"></div>
+          </div>
+          <div class="form-field"><label>Contenido</label><textarea id="noticia-texto" placeholder="Escribe el contenido de la noticia..."></textarea></div>
+          <button class="btn btn-primary" onclick="publicarNoticia()">📢 Publicar Noticia</button>
+        </div>
+        <div class="card">
+          <div class="card-title">📋 Noticias publicadas</div>
+          <div id="lista-noticias"></div>
+        </div>
+      </div>
+
+      <!-- ======= NOTAS ======= -->
+      <div class="page" id="page-notas">
+        <div class="page-header">
+          <div class="page-title">📊 Gestión de Notas</div>
+          <div class="page-subtitle">Administra las notas normales y definitivas de los estudiantes</div>
+        </div>
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab('notas','normales',this)">📝 Notas Normales</button>
+          <button class="tab" onclick="switchTab('notas','definitivas',this)">🎯 Notas Definitivas</button>
+        </div>
+        <div class="tab-content active" id="notas-tab-normales">
+          <div class="card">
+            <div class="toolbar">
+              <div class="card-title" style="margin:0">📝 Notas del Período</div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <select id="filtro-grado-notas" class="search-input" style="width:140px" onchange="renderTablaNotas('normal')">
+                  <option value="">Todos los grados</option>
+                </select>
+                <button class="btn btn-primary btn-sm" onclick="guardarNotas()">💾 Guardar Notas</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="tabla-notas-normal"></div>
+          </div>
+        </div>
+        <div class="tab-content" id="notas-tab-definitivas">
+          <div class="card">
+            <div class="toolbar">
+              <div class="card-title" style="margin:0">🎯 Notas Definitivas (Boletín)</div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <select id="filtro-grado-definitivas" class="search-input" style="width:140px" onchange="renderTablaNotas('definitiva')">
+                  <option value="">Todos los grados</option>
+                </select>
+                <button class="btn btn-primary btn-sm" onclick="guardarNotas()">💾 Guardar Notas</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="tabla-notas-definitiva"></div>
+            <p style="font-size:0.78rem;color:#888;margin-top:8px;">💡 Las notas en <span style="color:var(--rojo)">rojo</span> están reprobadas (menor a 3.0). Estas notas aparecerán en el boletín.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======= BOLETINES ======= -->
+      <div class="page" id="page-boletines">
+        <div class="page-header">
+          <div class="page-title">📋 Boletines</div>
+          <div class="page-subtitle">Genera y visualiza los boletines académicos</div>
+        </div>
+        <div class="card">
+          <div class="card-title">⚙️ Generar Boletín</div>
+          <div class="form-row">
+            <div class="form-field">
+              <label>Seleccionar Estudiante</label>
+              <select id="boletin-estudiante"><option value="">Selecciona...</option></select>
+            </div>
+            <div class="form-field">
+              <label>Período</label>
+              <select id="boletin-periodo">
+                <option>Período 1</option><option>Período 2</option><option>Período 3</option><option>Período 4</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-field">
+            <label>Observaciones del Director de Grupo</label>
+            <textarea id="boletin-obs" placeholder="Escribe las observaciones generales del estudiante..."></textarea>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="generarBoletin()">📋 Generar Boletín</button>
+            <button class="btn btn-secondary" onclick="generarBoletinIA()">🤖 Generar con IA</button>
+            <button class="btn btn-secondary" onclick="imprimirBoletin()">🖨️ Imprimir</button>
+          </div>
+        </div>
+        <div id="boletin-preview-container" style="display:none;">
+          <div class="card">
+            <div class="card-title">👁️ Vista Previa del Boletín</div>
+            <div class="boletin-preview" id="boletin-preview"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======= LOGROS ======= -->
+      <div class="page" id="page-logros">
+        <div class="page-header">
+          <div class="page-title">🏆 Logros Académicos</div>
+          <div class="page-subtitle">Registra y gestiona los logros de los estudiantes</div>
+        </div>
+        <div class="card">
+          <div class="card-title">➕ Registrar Logro</div>
+          <div class="form-row">
+            <div class="form-field"><label>Estudiante</label><select id="logro-estudiante"><option value="">Selecciona...</option></select></div>
+            <div class="form-field"><label>Tipo de Logro</label>
+              <select id="logro-tipo">
+                <option>🌟 Destacado Académico</option>
+                <option>🏅 Mejor Comportamiento</option>
+                <option>🎨 Logro Artístico</option>
+                <option>⚽ Logro Deportivo</option>
+                <option>🔬 Logro Científico</option>
+                <option>🤝 Liderazgo</option>
+                <option>📖 Lectura Destacada</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-field"><label>Descripción del Logro</label><textarea id="logro-desc" placeholder="Describe el logro..."></textarea></div>
+          <button class="btn btn-primary" onclick="registrarLogro()">🏆 Registrar Logro</button>
+        </div>
+        <div class="card">
+          <div class="card-title">📋 Logros Registrados</div>
+          <div id="lista-logros"></div>
+        </div>
+      </div>
+
+      <!-- ======= SEGUIMIENTOS ======= -->
+      <div class="page" id="page-seguimientos">
+        <div class="page-header">
+          <div class="page-title">📌 Seguimientos</div>
+          <div class="page-subtitle">Registra el seguimiento académico y convivencial de los estudiantes</div>
+        </div>
+        <div class="card">
+          <div class="card-title">➕ Nuevo Seguimiento</div>
+          <div class="form-row">
+            <div class="form-field"><label>Estudiante</label><select id="seg-estudiante"><option value="">Selecciona...</option></select></div>
+            <div class="form-field"><label>Tipo</label>
+              <select id="seg-tipo">
+                <option>📚 Académico</option>
+                <option>🤝 Convivencial</option>
+                <option>💭 Psicosocial</option>
+                <option>✅ Positivo</option>
+                <option>⚠️ Llamado de Atención</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-field"><label>Descripción</label><textarea id="seg-desc" placeholder="Describe el seguimiento..."></textarea></div>
+          <button class="btn btn-primary" onclick="registrarSeguimiento()">📌 Registrar</button>
+        </div>
+        <div class="card">
+          <div class="card-title">📋 Historial de Seguimientos</div>
+          <div id="lista-seguimientos"></div>
+        </div>
+      </div>
+
+      <!-- ======= MATERIAS ======= -->
+      <div class="page" id="page-materias">
+        <div class="page-header">
+          <div class="page-title">📚 Gestión de Materias</div>
+          <div class="page-subtitle">Agrega, edita o elimina las materias del plan de estudios</div>
+        </div>
+        <div class="card">
+          <div class="card-title">➕ Agregar Materia</div>
+          <div class="form-row">
+            <div class="form-field"><label>Nombre de la Materia</label><input type="text" id="materia-nombre" placeholder="Ej: Matemáticas"></div>
+            <div class="form-field"><label>Área</label>
+              <select id="materia-area">
+                <option>Matemáticas</option><option>Lenguaje</option><option>Ciencias Naturales</option>
+                <option>Ciencias Sociales</option><option>Inglés</option><option>Educación Física</option>
+                <option>Arte</option><option>Ética</option><option>Religión</option><option>Tecnología</option><option>Otra</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field"><label>Grado</label>
+              <select id="materia-grado">
+                <option>Preescolar</option><option>1°</option><option>2°</option><option>3°</option><option>4°</option>
+                <option>5°</option><option>6°</option><option>7°</option><option>8°</option><option>9°</option>
+                <option>10°</option><option>11°</option><option>Todos</option>
+              </select>
+            </div>
+            <div class="form-field"><label>Docente Responsable</label><input type="text" id="materia-docente" placeholder="Nombre del docente"></div>
+          </div>
+          <button class="btn btn-primary" onclick="agregarMateria()">➕ Agregar Materia</button>
+        </div>
+        <div class="card">
+          <div class="card-title">📋 Plan de Estudios</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Materia</th><th>Área</th><th>Grado</th><th>Docente</th><th>Acciones</th></tr></thead>
+              <tbody id="tabla-materias"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======= MATRICULA ======= -->
+      <div class="page" id="page-matricula">
+        <div class="page-header">
+          <div class="page-title">📝 Formulario de Matrícula</div>
+          <div class="page-subtitle">Registro oficial de estudiantes — IED El Pando</div>
+        </div>
+        <div class="card">
+          <div class="matricula-section">
+            <div class="matricula-section-title">📌 Datos del Estudiante</div>
+            <div class="form-row">
+              <div class="form-field"><label>Primer Nombre *</label><input type="text" id="mat-nombre1" placeholder="Primer nombre"></div>
+              <div class="form-field"><label>Segundo Nombre</label><input type="text" id="mat-nombre2" placeholder="Segundo nombre"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-field"><label>Primer Apellido *</label><input type="text" id="mat-apellido1" placeholder="Primer apellido"></div>
+              <div class="form-field"><label>Segundo Apellido</label><input type="text" id="mat-apellido2" placeholder="Segundo apellido"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-field"><label>Tipo de Documento</label>
+                <select id="mat-tipo-doc"><option>TI - Tarjeta de Identidad</option><option>CC - Cédula de Ciudadanía</option><option>RC - Registro Civil</option><option>CE - Cédula de Extranjería</option></select>
+              </div>
+              <div class="form-field"><label>Número de Documento *</label><input type="text" id="mat-doc" placeholder="Número de documento"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-field"><label>Fecha de Nacimiento *</label><input type="date" id="mat-nacimiento"></div>
+              <div class="form-field"><label>Lugar de Nacimiento</label><input type="text" id="mat-lugar-nac" placeholder="Ciudad, Departamento"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-field"><label>Género</label>
+                <select id="mat-genero"><option>Masculino</option><option>Femenino</option><option>No binario</option><option>Prefiero no decir</option></select>
+              </div>
+              <div class="form-field"><label>Grado a Matricular *</label>
+                <select id="mat-grado">
+                  <option>Preescolar</option><option>1°</option><option>2°</option><option>3°</option><option>4°</option>
+                  <option>5°</option><option>6°</option><option>7°</option><option>8°</option><option>9°</option><option>10°</option><option>11°</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field"><label>EPS / Salud</label><input type="text" id="mat-eps" placeholder="Nombre de la EPS"></div>
+              <div class="form-field"><label>Grupo Sanguíneo</label>
+                <select id="mat-sangre"><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select>
+              </div>
+            </div>
+            <div class="form-field"><label>Dirección de Residencia</label><input type="text" id="mat-direccion" placeholder="Calle/Carrera, Barrio, Ciudad"></div>
+            <div class="form-field"><label>Estrato Socioeconómico</label>
+              <select id="mat-estrato"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+            </div>
+          </div>
+
+          <div class="matricula-section">
+            <div class="matricula-section-title">👨‍👩‍👧 Datos del Acudiente / Padre de Familia</div>
+            <div class="form-row">
+              <div class="form-field"><label>Nombre Completo *</label><input type="text" id="mat-acud-nombre" placeholder="Nombre del acudiente"></div>
+              <div class="form-field"><label>Parentesco</label>
+                <select id="mat-parentesco"><option>Madre</option><option>Padre</option><option>Abuelo/a</option><option>Tío/a</option><option>Otro</option></select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field"><label>Documento de Identidad</label><input type="text" id="mat-acud-doc" placeholder="CC del acudiente"></div>
+              <div class="form-field"><label>Teléfono de Contacto *</label><input type="tel" id="mat-acud-tel" placeholder="Celular o fijo"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-field"><label>Correo Electrónico</label><input type="email" id="mat-acud-email" placeholder="correo@ejemplo.com"></div>
+              <div class="form-field"><label>Ocupación</label><input type="text" id="mat-acud-ocup" placeholder="Ocupación del acudiente"></div>
+            </div>
+          </div>
+
+          <div class="matricula-section">
+            <div class="matricula-section-title">🏫 Información Académica Previa</div>
+            <div class="form-row">
+              <div class="form-field"><label>Institución Anterior</label><input type="text" id="mat-inst-anterior" placeholder="Nombre del colegio anterior"></div>
+              <div class="form-field"><label>Municipio</label><input type="text" id="mat-mun-anterior" placeholder="Municipio"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-field"><label>Grado Aprobado</label>
+                <select id="mat-grado-aprobado"><option>Ninguno (nuevo ingreso)</option><option>Transición</option><option>1°</option><option>2°</option><option>3°</option><option>4°</option><option>5°</option><option>6°</option><option>7°</option><option>8°</option><option>9°</option><option>10°</option></select>
+              </div>
+              <div class="form-field"><label>Año</label><input type="number" id="mat-year-anterior" placeholder="2024" min="2000" max="2030"></div>
+            </div>
+          </div>
+
+          <div class="matricula-section">
+            <div class="matricula-section-title">🔑 Acceso a la Plataforma</div>
+            <div class="form-row">
+              <div class="form-field"><label>Usuario para la Plataforma *</label><input type="text" id="mat-usuario" placeholder="usuario_estudiante"></div>
+              <div class="form-field"><label>Contraseña Inicial *</label><input type="password" id="mat-password" placeholder="Contraseña segura"></div>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label>Observaciones Adicionales</label>
+            <textarea id="mat-obs" placeholder="Condiciones médicas, necesidades especiales, etc."></textarea>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="registrarMatricula()">✅ Registrar Matrícula</button>
+            <button class="btn btn-secondary" onclick="limpiarMatricula()">🗑️ Limpiar Formulario</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">📋 Matrículas Registradas</div>
+          <div class="toolbar">
+            <input class="search-input" type="text" placeholder="Buscar estudiante..." oninput="filtrarMatriculas(this.value)">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nombre</th><th>Documento</th><th>Grado</th><th>Acudiente</th><th>Teléfono</th><th>Acciones</th></tr></thead>
+              <tbody id="tabla-matriculas"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======= USUARIOS ======= -->
+      <div class="page" id="page-usuarios">
+        <div class="page-header">
+          <div class="page-title">👥 Gestión de Usuarios</div>
+          <div class="page-subtitle">Crea y administra los usuarios de la plataforma</div>
+        </div>
+        <div class="card">
+          <div class="card-title">➕ Crear Usuario</div>
+          <div class="form-row">
+            <div class="form-field"><label>Nombre Completo *</label><input type="text" id="usr-nombre" placeholder="Nombre completo"></div>
+            <div class="form-field"><label>Usuario *</label><input type="text" id="usr-usuario" placeholder="nombre_usuario"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-field"><label>Contraseña *</label><input type="password" id="usr-pass" placeholder="Contraseña segura"></div>
+            <div class="form-field"><label>Rol</label>
+              <select id="usr-rol"><option value="admin">👨‍💼 Administrador</option><option value="student">🎓 Estudiante</option></select>
+            </div>
+          </div>
+          <div class="form-field"><label>Grado (si es estudiante)</label>
+            <select id="usr-grado">
+              <option>N/A</option><option>Preescolar</option><option>1°</option><option>2°</option><option>3°</option><option>4°</option>
+              <option>5°</option><option>6°</option><option>7°</option><option>8°</option><option>9°</option><option>10°</option><option>11°</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="crearUsuario()">➕ Crear Usuario</button>
+        </div>
+        <div class="card">
+          <div class="card-title">📋 Usuarios del Sistema</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Grado</th><th>Acciones</th></tr></thead>
+              <tbody id="tabla-usuarios"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======= PLANTILLAS EXCEL ======= -->
+      <div class="page" id="page-plantillas">
+        <div class="page-header">
+          <div class="page-title">📑 Plantillas & Hojas de Cálculo</div>
+          <div class="page-subtitle">Hojas de cálculo integradas para uso libre</div>
+        </div>
+        <div class="card">
+          <div class="card-title">📊 Hoja de Cálculo Libre</div>
+          <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="addExcelRow()">➕ Fila</button>
+            <button class="btn btn-secondary btn-sm" onclick="clearExcel()">🗑️ Limpiar</button>
+            <button class="btn btn-primary btn-sm" onclick="exportExcel()">📥 Exportar CSV</button>
+          </div>
+          <div class="excel-grid" id="excel-grid"></div>
+        </div>
+      </div>
+
+      <!-- ======= HIMNO ======= -->
+      <div class="page" id="page-himno">
+        <div class="page-header">
+          <div class="page-title">🎵 Himno Institucional</div>
+          <div class="page-subtitle">Himno de la IED El Pando — Las Montañas del Pando</div>
+        </div>
+        <div class="card">
+          <div class="himno-content" id="himno-texto">
+🎵 El himno del colegio aún no ha sido agregado.
+
+Como administrador, puedes agregar la letra del himno en la sección de Personalizar → Himno del Colegio.
+
+Una vez agregado, aparecerá aquí para que todos los estudiantes y docentes puedan leerlo y seguirlo.</div>
+          <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;" id="himno-controles">
+            <button class="btn btn-primary" onclick="reproducirHimno()" id="btn-himno">▶️ Reproducir</button>
+            <button class="btn btn-secondary" onclick="pausarHimno()" id="btn-pausar-himno" style="display:none">⏸️ Pausar</button>
+          </div>
+          <div id="admin-himno-edit" style="margin-top:20px;display:none;">
+            <div class="card-title" style="margin-bottom:12px;">✏️ Editar Himno</div>
+            <div class="form-field"><textarea id="himno-edit-texto" style="min-height:200px;" placeholder="Pega aquí la letra del himno..."></textarea></div>
+            <button class="btn btn-primary" onclick="guardarHimno()">💾 Guardar Himno</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======= IA ======= -->
+      <div class="page" id="page-ia">
+        <div class="page-header">
+          <div class="page-title">🤖 IA Educativa</div>
+          <div class="page-subtitle">Asistente inteligente para administradores — genera boletines, analiza listas y más</div>
+        </div>
+        <div class="card">
+          <div class="card-title">💬 Chat con IA</div>
+          <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="promptIA('Genera un boletín de notas para un estudiante con las siguientes notas definitivas.')">📋 Generar Boletín</button>
+            <button class="btn btn-secondary btn-sm" onclick="promptIA('Analiza la siguiente lista de asistencia y dame un resumen.')">📊 Analizar Asistencia</button>
+            <button class="btn btn-secondary btn-sm" onclick="promptIA('Redacta una observación académica positiva para un estudiante destacado.')">✍️ Redactar Observación</button>
+            <button class="btn btn-secondary btn-sm" onclick="promptIA('Crea un plan de mejoramiento para un estudiante con dificultades académicas.')">📈 Plan de Mejora</button>
+          </div>
+          <div class="ai-chat" id="ai-chat">
+            <div class="ai-messages" id="ai-messages">
+              <div class="ai-msg bot">¡Hola! Soy el asistente de IA de la IED El Pando 🏫 Puedo ayudarte a generar boletines, redactar observaciones, analizar asistencias y mucho más. ¿En qué te ayudo hoy?</div>
+            </div>
+            <div class="ai-input-row">
+              <input class="ai-input" type="text" id="ai-input" placeholder="Escribe tu consulta..." onkeydown="if(event.key==='Enter')sendAI()">
+              <button class="btn-ai-send" onclick="sendAI()">➤ Enviar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======= PERSONALIZAR ======= -->
+      <div class="page" id="page-personalizar">
+        <div class="page-header">
+          <div class="page-title">🎨 Personalización</div>
+          <div class="page-subtitle">Personaliza la apariencia y contenido de la plataforma</div>
+        </div>
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab('pers','colores',this)">🎨 Colores</button>
+          <button class="tab" onclick="switchTab('pers','escudo',this)">🛡️ Escudo / Logo</button>
+          <button class="tab" onclick="switchTab('pers','himno-edit',this)">🎵 Himno</button>
+          <button class="tab" onclick="switchTab('pers','nombre',this)">🏫 Nombre</button>
+        </div>
+        <div class="tab-content active" id="pers-tab-colores">
+          <div class="card">
+            <div class="card-title">🎨 Colores de la Plataforma</div>
+            <div class="color-row"><label>Color Principal (Azul Oscuro)</label><input type="color" value="#1565C0" id="color-principal" oninput="previewColor(this,'--azul-oscuro')"><span id="hex-principal" style="font-size:0.8rem;color:#888">#1565C0</span></div>
+            <div class="color-row"><label>Color Secundario (Azul Cielo)</label><input type="color" value="#42A5F5" id="color-secundario" oninput="previewColor(this,'--azul-cielo')"><span id="hex-secundario" style="font-size:0.8rem;color:#888">#42A5F5</span></div>
+            <div class="color-row"><label>Color de Fondo Claro</label><input type="color" value="#E3F2FD" id="color-fondo" oninput="previewColor(this,'--azul-muy-claro')"><span id="hex-fondo" style="font-size:0.8rem;color:#888">#E3F2FD</span></div>
+            <button class="btn btn-primary" onclick="aplicarColores()">✅ Aplicar Colores</button>
+            <button class="btn btn-secondary" onclick="resetColores()" style="margin-left:8px">🔄 Restaurar</button>
+          </div>
+        </div>
+        <div class="tab-content" id="pers-tab-escudo">
+          <div class="card">
+            <div class="card-title">🛡️ Logo / Escudo Institucional</div>
+            <p style="color:#888;font-size:0.88rem;margin-bottom:16px;">Sube el nuevo escudo o logo del colegio. Reemplazará el logo actual en toda la plataforma.</p>
+            <input type="file" id="logo-upload" accept="image/*" onchange="cargarLogo(this)" style="display:none">
+            <button class="btn btn-primary" onclick="document.getElementById('logo-upload').click()">📁 Subir Nuevo Logo</button>
+            <div id="logo-preview" style="margin-top:16px;"></div>
+          </div>
+        </div>
+        <div class="tab-content" id="pers-tab-himno-edit">
+          <div class="card">
+            <div class="card-title">🎵 Agregar / Editar Himno</div>
+            <div class="form-field"><label>Letra del Himno</label><textarea id="himno-edit-pers" style="min-height:250px;" placeholder="Pega aquí la letra completa del himno institucional..."></textarea></div>
+            <button class="btn btn-primary" onclick="guardarHimnoDesdePersonalizar()">💾 Guardar Himno</button>
+          </div>
+        </div>
+        <div class="tab-content" id="pers-tab-nombre">
+          <div class="card">
+            <div class="card-title">🏫 Nombre del Colegio</div>
+            <div class="form-field"><label>Nombre Principal</label><input type="text" id="pers-nombre" value="IED El Pando"></div>
+            <div class="form-field"><label>Nombre Completo / Subtítulo</label><input type="text" id="pers-nombre-completo" value="Institución Educativa Distrital El Pando"></div>
+            <div class="form-field"><label>Lema / Slogan</label><input type="text" id="pers-lema" value="Las Montañas del Pando"></div>
+            <button class="btn btn-primary" onclick="guardarNombre()">💾 Guardar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======= PÁGINAS ESTUDIANTE ======= -->
+      <div class="page" id="page-mi-inicio">
+        <div class="page-header">
+          <div class="page-title" id="student-welcome">¡Bienvenido! 🎓</div>
+          <div class="page-subtitle">Tu portal académico personal</div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-value" id="mi-promedio">—</div><div class="stat-label">Mi Promedio</div></div>
+          <div class="stat-card" style="border-color:var(--dorado)"><div class="stat-icon">🏆</div><div class="stat-value" id="mis-logros-count">0</div><div class="stat-label">Mis Logros</div></div>
+          <div class="stat-card" style="border-color:var(--verde)"><div class="stat-icon">📋</div><div class="stat-value" id="mis-boletines-count">0</div><div class="stat-label">Boletines</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">📰 Noticias del Colegio</div>
+          <div id="noticias-estudiante"></div>
+        </div>
+      </div>
+
+      <div class="page" id="page-mis-notas">
+        <div class="page-header">
+          <div class="page-title">📊 Mis Notas</div>
+          <div class="page-subtitle">Solo tú puedes ver tus notas</div>
+        </div>
+        <div class="card"><div id="mis-notas-content"></div></div>
+      </div>
+
+      <div class="page" id="page-mis-boletines">
+        <div class="page-header">
+          <div class="page-title">📋 Mis Boletines</div>
+        </div>
+        <div class="card"><div id="mis-boletines-content"></div></div>
+      </div>
+
+      <div class="page" id="page-mis-logros">
+        <div class="page-header">
+          <div class="page-title">🏆 Mis Logros</div>
+        </div>
+        <div class="card"><div id="mis-logros-content"></div></div>
+      </div>
+
+      <div class="page" id="page-mis-seguimientos">
+        <div class="page-header">
+          <div class="page-title">📌 Mis Seguimientos</div>
+        </div>
+        <div class="card"><div id="mis-seguimientos-content"></div></div>
+      </div>
+
+      <div class="page" id="page-mi-perfil">
+        <div class="page-header">
+          <div class="page-title">👤 Mi Perfil</div>
+          <div class="page-subtitle">Solo puedes editar tu nombre completo</div>
+        </div>
+        <div class="card">
+          <div class="form-field"><label>Nombre Completo</label><input type="text" id="mi-nombre-completo" placeholder="Tu nombre completo"></div>
+          <button class="btn btn-primary" onclick="guardarMiNombre()">💾 Guardar</button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- MODAL GENÉRICO -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Modal</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== DATA STORE =====================
+let DB = {
+  users: [
+    { id:1, nombre:'Omar Palazini', usuario:'omar.palazini', password:'Admin2024*', rol:'admin', grado:'N/A' }
+  ],
+  materias: [
+    { id:1, nombre:'Matemáticas', area:'Matemáticas', grado:'Todos', docente:'Por asignar' },
+    { id:2, nombre:'Lenguaje', area:'Lenguaje', grado:'Todos', docente:'Por asignar' },
+    { id:3, nombre:'Ciencias Naturales', area:'Ciencias Naturales', grado:'Todos', docente:'Por asignar' },
+    { id:4, nombre:'Ciencias Sociales', area:'Ciencias Sociales', grado:'Todos', docente:'Por asignar' },
+    { id:5, nombre:'Inglés', area:'Inglés', grado:'Todos', docente:'Por asignar' },
+    { id:6, nombre:'Educación Física', area:'Educación Física', grado:'Todos', docente:'Por asignar' },
+    { id:7, nombre:'Ética', area:'Ética', grado:'Todos', docente:'Por asignar' },
+  ],
+  noticias: [
+    { id:1, titulo:'¡Bienvenidos a la plataforma!', fecha:'2026-06-15', texto:'La IED El Pando estrena su nueva plataforma educativa digital. Aquí encontrarán notas, boletines, logros y mucho más.' }
+  ],
+  notas: {},       // { estudianteId: { materiaId: { normal: nota, definitiva: nota } } }
+  boletines: [],
+  logros: [],
+  seguimientos: [],
+  matriculas: [],
+  himno: '',
+  logoUrl: null,
+  colors: { principal:'#1565C0', secundario:'#42A5F5', fondo:'#E3F2FD' },
+  schoolName: { principal:'IED El Pando', completo:'Institución Educativa Distrital El Pando', lema:'Las Montañas del Pando' }
+};
+
+function saveDB() { try { localStorage.setItem('elpando_db', JSON.stringify(DB)); } catch(e){} }
+function loadDB() {
+  try {
+    const saved = localStorage.getItem('elpando_db');
+    if(saved) {
+      const parsed = JSON.parse(saved);
+      // Merge ensuring default admin always exists
+      DB = {...DB, ...parsed};
+      // Always keep Omar as admin
+      const omarExists = DB.users.find(u => u.usuario === 'omar.palazini');
+      if(!omarExists) DB.users.unshift({ id:1, nombre:'Omar Palazini', usuario:'omar.palazini', password:'Admin2024*', rol:'admin', grado:'N/A' });
+    }
+  } catch(e){}
+}
+
+// ===================== AUTH =====================
+let currentUser = null;
+
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  const user = DB.users.find(x => x.usuario === u && x.password === p);
+  if(!user) {
+    document.getElementById('login-error').style.display='block';
+    return;
+  }
+  document.getElementById('login-error').style.display='none';
+  currentUser = user;
+  startApp();
+}
+
+document.addEventListener('keydown', e => {
+  if(e.key==='Enter' && document.getElementById('login-screen').style.display !== 'none') doLogin();
+});
+
+function startApp() {
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  document.getElementById('user-badge').textContent = '👤 ' + currentUser.nombre.split(' ')[0];
+
+  if(currentUser.rol === 'admin') {
+    document.getElementById('admin-nav').style.display='block';
+    document.getElementById('student-nav').style.display='none';
+    document.getElementById('welcome-title').textContent = '¡Bienvenido, ' + currentUser.nombre.split(' ')[0] + '! 👋';
+    updateStats();
+    renderNoticias();
+    renderNoticiasHome();
+    renderMateriasAdmin();
+    renderUsuarios();
+    renderMatriculas();
+    renderLogros();
+    renderSeguimientos();
+    renderBoletinDropdowns();
+    poblarGradosFiltros();
+    renderTablaNotas('normal');
+    renderTablaNotas('definitiva');
+    initExcel();
+    showPage('inicio');
+  } else {
+    document.getElementById('admin-nav').style.display='none';
+    document.getElementById('student-nav').style.display='block';
+    document.getElementById('student-welcome').textContent = '¡Hola, ' + currentUser.nombre + '! 🎓';
+    renderEstudiantePortal();
+    showPage('mi-inicio');
+  }
+
+  // Apply saved himno
+  if(DB.himno) {
+    document.getElementById('himno-texto').textContent = DB.himno;
+    if(document.getElementById('himno-edit-pers')) document.getElementById('himno-edit-pers').value = DB.himno;
+  }
+
+  // Apply logo
+  if(DB.logoUrl) applyLogo(DB.logoUrl);
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+}
+
+// ===================== NAVIGATION =====================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const page = document.getElementById('page-' + id);
+  if(page) page.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if(n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + id + "'")) n.classList.add('active');
+  });
+  // Close sidebar on mobile
+  document.getElementById('sidebar').classList.remove('open');
+  // Admin-only: show hymn edit
+  if(id === 'himno') {
+    document.getElementById('admin-himno-edit').style.display = (currentUser && currentUser.rol === 'admin') ? 'block' : 'none';
+    if(document.getElementById('himno-edit-texto') && DB.himno) document.getElementById('himno-edit-texto').value = DB.himno;
+  }
+  // Refresh student portal
+  if(currentUser && currentUser.rol === 'student') {
+    if(id === 'mis-notas') renderMisNotas();
+    if(id === 'mis-boletines') renderMisBoletines();
+    if(id === 'mis-logros') renderMisLogros();
+    if(id === 'mis-seguimientos') renderMisSeguimientos();
+    if(id === 'mi-perfil') document.getElementById('mi-nombre-completo').value = currentUser.nombre;
+  }
+}
+
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+function switchTab(group, tab, el) {
+  const prefix = group + '-tab-';
+  document.querySelectorAll('[id^="' + prefix + '"]').forEach(t => t.classList.remove('active'));
+  document.getElementById(prefix + tab).classList.add('active');
+  if(el) { el.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); }
+  if(group === 'notas') renderTablaNotas(tab === 'normales' ? 'normal' : 'definitiva');
+}
+
+// ===================== STATS =====================
+function updateStats() {
+  const students = DB.users.filter(u => u.rol === 'student').length;
+  document.getElementById('stat-estudiantes').textContent = students;
+  document.getElementById('stat-materias').textContent = DB.materias.length;
+  document.getElementById('stat-noticias').textContent = DB.noticias.length;
+  document.getElementById('stat-matriculas').textContent = DB.matriculas.length;
+}
+
+// ===================== NOTICIAS =====================
+function publicarNoticia() {
+  const titulo = document.getElementById('noticia-titulo').value.trim();
+  const fecha = document.getElementById('noticia-fecha').value || new Date().toISOString().split('T')[0];
+  const texto = document.getElementById('noticia-texto').value.trim();
+  if(!titulo || !texto) { showToast('Completa título y contenido', 'error'); return; }
+  DB.noticias.unshift({ id: Date.now(), titulo, fecha, texto });
+  saveDB();
+  document.getElementById('noticia-titulo').value='';
+  document.getElementById('noticia-texto').value='';
+  renderNoticias();
+  renderNoticiasHome();
+  updateStats();
+  showToast('✅ Noticia publicada');
+}
+
+function renderNoticias() {
+  const el = document.getElementById('lista-noticias');
+  if(!el) return;
+  if(!DB.noticias.length) { el.innerHTML='<div class="empty-state"><div class="empty-icon">📰</div><p>No hay noticias publicadas</p></div>'; return; }
+  el.innerHTML = DB.noticias.map(n => `
+    <div class="noticia-card">
+      <div class="noticia-titulo">${n.titulo}</div>
+      <div class="noticia-fecha">📅 ${n.fecha}</div>
+      <div class="noticia-texto">${n.texto}</div>
+      <div style="margin-top:8px;">
+        <button class="btn btn-danger btn-sm" onclick="eliminarNoticia(${n.id})">🗑️ Eliminar</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderNoticiasHome() {
+  const targets = ['noticias-home', 'noticias-estudiante'];
+  targets.forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    if(!DB.noticias.length) { el.innerHTML='<div class="empty-state"><div class="empty-icon">📰</div><p>Sin noticias</p></div>'; return; }
+    el.innerHTML = DB.noticias.slice(0,3).map(n => `<div class="noticia-card"><div class="noticia-titulo">${n.titulo}</div><div class="noticia-fecha">📅 ${n.fecha}</div><div class="noticia-texto">${n.texto}</div></div>`).join('');
+  });
+}
+
+function eliminarNoticia(id) { DB.noticias = DB.noticias.filter(n => n.id !== id); saveDB(); renderNoticias(); renderNoticiasHome(); updateStats(); showToast('Noticia eliminada'); }
+
+// ===================== MATERIAS =====================
+function agregarMateria() {
+  const nombre = document.getElementById('materia-nombre').value.trim();
+  const area = document.getElementById('materia-area').value;
+  const grado = document.getElementById('materia-grado').value;
+  const docente = document.getElementById('materia-docente').value.trim();
+  if(!nombre) { showToast('Escribe el nombre de la materia', 'error'); return; }
+  DB.materias.push({ id: Date.now(), nombre, area, grado, docente: docente || 'Por asignar' });
+  saveDB();
+  document.getElementById('materia-nombre').value='';
+  document.getElementById('materia-docente').value='';
+  renderMateriasAdmin();
+  updateStats();
+  showToast('✅ Materia agregada');
+}
+
+function renderMateriasAdmin() {
+  const tbody = document.getElementById('tabla-materias');
+  if(!tbody) return;
+  if(!DB.materias.length) { tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:#aaa">Sin materias registradas</td></tr>'; return; }
+  tbody.innerHTML = DB.materias.map(m => `
+    <tr>
+      <td><strong>${m.nombre}</strong></td>
+      <td><span class="badge badge-blue">${m.area}</span></td>
+      <td>${m.grado}</td>
+      <td>${m.docente}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="eliminarMateria(${m.id})">🗑️</button></td>
+    </tr>`).join('');
+}
+
+function eliminarMateria(id) { if(!confirm('¿Eliminar esta materia?')) return; DB.materias = DB.materias.filter(m => m.id !== id); saveDB(); renderMateriasAdmin(); updateStats(); showToast('Materia eliminada'); }
+
+// ===================== NOTAS =====================
+function poblarGradosFiltros() {
+  const grados = [...new Set(DB.users.filter(u=>u.rol==='student').map(u=>u.grado))];
+  ['filtro-grado-notas','filtro-grado-definitivas'].forEach(id => {
+    const sel = document.getElementById(id);
+    if(!sel) return;
+    sel.innerHTML = '<option value="">Todos los grados</option>' + grados.map(g=>`<option>${g}</option>`).join('');
+  });
+}
+
+function renderTablaNotas(tipo) {
+  const filtroId = tipo === 'normal' ? 'filtro-grado-notas' : 'filtro-grado-definitivas';
+  const targetId = tipo === 'normal' ? 'tabla-notas-normal' : 'tabla-notas-definitiva';
+  const filtroEl = document.getElementById(filtroId);
+  const filtroGrado = filtroEl ? filtroEl.value : '';
+  const el = document.getElementById(targetId);
+  if(!el) return;
+
+  let students = DB.users.filter(u => u.rol === 'student');
+  if(filtroGrado) students = students.filter(s => s.grado === filtroGrado);
+
+  if(!students.length) { el.innerHTML='<div class="empty-state"><div class="empty-icon">👥</div><p>No hay estudiantes registrados aún</p></div>'; return; }
+  if(!DB.materias.length) { el.innerHTML='<div class="empty-state"><div class="empty-icon">📚</div><p>No hay materias registradas</p></div>'; return; }
+
+  const mats = DB.materias;
+  let html = `<table><thead><tr><th>Estudiante</th><th>Grado</th>${mats.map(m=>`<th style="min-width:90px">${m.nombre}</th>`).join('')}</tr></thead><tbody>`;
+  students.forEach(s => {
+    if(!DB.notas[s.id]) DB.notas[s.id] = {};
+    html += `<tr><td><strong>${s.nombre}</strong></td><td>${s.grado}</td>`;
+    mats.forEach(m => {
+      if(!DB.notas[s.id][m.id]) DB.notas[s.id][m.id] = { normal:'', definitiva:'' };
+      const val = DB.notas[s.id][m.id][tipo] || '';
+      const numVal = parseFloat(val);
+      const esRoja = !isNaN(numVal) && numVal < 3.0 && val !== '';
+      html += `<td><input class="nota-input ${esRoja ? 'nota-roja' : (val ? 'nota-verde' : '')}" 
+        type="number" min="0" max="5" step="0.1" value="${val}" 
+        data-sid="${s.id}" data-mid="${m.id}" data-tipo="${tipo}"
+        oninput="notaChange(this)" placeholder="0.0"></td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  el.innerHTML = html;
+}
+
+function notaChange(input) {
+  const sid = input.dataset.sid;
+  const mid = input.dataset.mid;
+  const tipo = input.dataset.tipo;
+  const val = input.value;
+  if(!DB.notas[sid]) DB.notas[sid] = {};
+  if(!DB.notas[sid][mid]) DB.notas[sid][mid] = { normal:'', definitiva:'' };
+  DB.notas[sid][mid][tipo] = val;
+  const num = parseFloat(val);
+  input.className = 'nota-input';
+  if(!isNaN(num) && val !== '') {
+    if(num < 3.0) input.classList.add('nota-roja');
+    else input.classList.add('nota-verde');
+  }
+}
+
+function guardarNotas() { saveDB(); showToast('✅ Notas guardadas correctamente', 'success'); }
+
+// ===================== BOLETINES =====================
+function renderBoletinDropdowns() {
+  const students = DB.users.filter(u => u.rol === 'student');
+  ['boletin-estudiante','logro-estudiante','seg-estudiante'].forEach(id => {
+    const sel = document.getElementById(id);
+    if(!sel) return;
+    sel.innerHTML = '<option value="">Selecciona...</option>' + students.map(s => `<option value="${s.id}">${s.nombre} (${s.grado})</option>`).join('');
+  });
+}
+
+function generarBoletin() {
+  const sId = document.getElementById('boletin-estudiante').value;
+  if(!sId) { showToast('Selecciona un estudiante', 'error'); return; }
+  const student = DB.users.find(u => u.id == sId);
+  const periodo = document.getElementById('boletin-periodo').value;
+  const obs = document.getElementById('boletin-obs').value;
+  
+  const mats = DB.materias;
+  if(!DB.notas[sId]) DB.notas[sId] = {};
+  
+  let notasRows = '';
+  let total = 0, count = 0, reprobadas = 0;
+  mats.forEach(m => {
+    const nota = DB.notas[sId][m.id] ? (DB.notas[sId][m.id].definitiva || DB.notas[sId][m.id].normal || '—') : '—';
+    const num = parseFloat(nota);
+    const aprobada = !isNaN(num) && num >= 3.0;
+    const reprobada = !isNaN(num) && num < 3.0;
+    if(!isNaN(num)) { total += num; count++; if(reprobada) reprobadas++; }
+    notasRows += `<tr><td>${m.nombre}</td><td>${m.area}</td>
+      <td class="${reprobada ? 'nota-reprobada' : (aprobada ? 'nota-aprobada' : '')}">${nota}</td>
+      <td>${aprobada ? '✅ Aprobó' : (reprobada ? '❌ Reprobó' : '—')}</td></tr>`;
+  });
+  const promedio = count ? (total/count).toFixed(2) : '—';
+
+  const logoSrc = DB.logoUrl || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23E3F2FD' stroke='%231565C0' stroke-width='3'/%3E%3Ctext x='50' y='60' text-anchor='middle' font-size='40' fill='%231565C0'%3E🏫%3C/text%3E%3C/svg%3E";
+
+  const html = `
+    <div class="boletin-header">
+      <img src="${logoSrc}" class="boletin-logo" alt="Logo">
+      <div class="boletin-school">INSTITUCIÓN EDUCATIVA DISTRITAL EL PANDO<br>Las Montañas del Pando</div>
+      <div class="boletin-periodo">${periodo} — Año Lectivo 2026</div>
+    </div>
+    <div class="boletin-student">
+      <span>Estudiante:</span><strong>${student ? student.nombre : 'N/A'}</strong>
+      <span>Grado:</span><strong>${student ? student.grado : 'N/A'}</strong>
+      <span>Período:</span><strong>${periodo}</strong>
+      <span>Promedio:</span><strong style="color:${parseFloat(promedio)>=3?'var(--verde)':'var(--rojo)'}">${promedio}</strong>
+    </div>
+    <table class="boletin-table">
+      <thead><tr><th>Asignatura</th><th>Área</th><th>Nota</th><th>Estado</th></tr></thead>
+      <tbody>${notasRows}</tbody>
+    </table>
+    <div style="display:flex;gap:16px;margin-bottom:12px;font-size:0.82rem;">
+      <span>📊 Materias: <strong>${mats.length}</strong></span>
+      <span>✅ Aprobadas: <strong style="color:var(--verde)">${count - reprobadas}</strong></span>
+      <span>❌ Reprobadas: <strong style="color:var(--rojo)">${reprobadas}</strong></span>
+    </div>
+    ${obs ? `<div class="boletin-obs"><strong>Observaciones:</strong><br>${obs}</div>` : ''}
+    <div class="boletin-firma">
+      <div class="firma-box"><div class="firma-line"></div><div class="firma-label">Director(a) de Grupo</div></div>
+      <div class="firma-box"><div class="firma-line"></div><div class="firma-label">Coordinador(a)</div></div>
+      <div class="firma-box"><div class="firma-line"></div><div class="firma-label">Acudiente</div></div>
+    </div>`;
+
+  document.getElementById('boletin-preview').innerHTML = html;
+  document.getElementById('boletin-preview-container').style.display='block';
+  
+  // Save boletin
+  DB.boletines.push({ estudianteId: sId, periodo, promedio, fecha: new Date().toISOString().split('T')[0], html });
+  saveDB();
+  showToast('📋 Boletín generado');
+}
+
+async function generarBoletinIA() {
+  const sId = document.getElementById('boletin-estudiante').value;
+  if(!sId) { showToast('Selecciona un estudiante', 'error'); return; }
+  const student = DB.users.find(u => u.id == sId);
+  const periodo = document.getElementById('boletin-periodo').value;
+  
+  const notas = {};
+  if(DB.notas[sId]) {
+    DB.materias.forEach(m => {
+      if(DB.notas[sId][m.id]) {
+        notas[m.nombre] = DB.notas[sId][m.id].definitiva || DB.notas[sId][m.id].normal || 'Sin nota';
+      }
+    });
+  }
+  
+  showToast('🤖 Generando observaciones con IA...');
+  const obsEl = document.getElementById('boletin-obs');
+  obsEl.value = 'Generando con IA...';
+  
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6', max_tokens:400,
+        messages:[{role:'user', content:`Eres director de grupo de un colegio colombiano. Redacta unas observaciones académicas cortas (3-4 oraciones) y motivadoras para el boletín del estudiante ${student.nombre} del ${periodo}. Sus notas son: ${JSON.stringify(notas)}. Sé positivo, específico y usa un tono cálido y profesional.`}]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.map(c=>c.text||'').join('') || 'No se pudo generar la observación.';
+    obsEl.value = text;
+    showToast('✅ Observación generada por IA', 'success');
+  } catch(e) {
+    obsEl.value = '';
+    showToast('Error al conectar con la IA', 'error');
+  }
+}
+
+function imprimirBoletin() {
+  const content = document.getElementById('boletin-preview').innerHTML;
+  const win = window.open('','_blank');
+  win.document.write(`<html><head><title>Boletín - IED El Pando</title>
+  <style>body{font-family:Arial,sans-serif;padding:30px;max-width:700px;margin:0 auto;}
+  table{width:100%;border-collapse:collapse;}th,td{padding:8px;border:1px solid #ddd;}
+  th{background:#1565C0;color:white;}.nota-reprobada{background:#FFEBEE;font-weight:bold;}
+  .nota-aprobada{color:#2E7D32;font-weight:bold;}.firma-line{border-top:1px solid #333;width:120px;margin:20px auto 4px;}
+  .firma-box{text-align:center;display:inline-block;margin:0 30px;}.boletin-firma{text-align:center;margin-top:30px;}
+  </style></head><body>${content}</body></html>`);
+  win.document.close();
+  win.print();
+}
+
+// ===================== LOGROS =====================
+function registrarLogro() {
+  const sId = document.getElementById('logro-estudiante').value;
+  const tipo = document.getElementById('logro-tipo').value;
+  const desc = document.getElementById('logro-desc').value.trim();
+  if(!sId || !desc) { showToast('Completa todos los campos', 'error'); return; }
+  const student = DB.users.find(u => u.id == sId);
+  DB.logros.push({ id: Date.now(), estudianteId: sId, estudianteNombre: student.nombre, tipo, desc, fecha: new Date().toLocaleDateString('es-CO') });
+  saveDB();
+  document.getElementById('logro-desc').value='';
+  renderLogros();
+  showToast('🏆 Logro registrado');
+}
+
+function renderLogros() {
+  const el = document.getElementById('lista-logros');
+  if(!el) return;
+  if(!DB.logros.length) { el.innerHTML='<div class="empty-state"><div class="empty-icon">🏆</div><p>No hay logros registrados aún</p></div>'; return; }
+  el.innerHTML = DB.logros.map(l => `
+    <div class="logro-card">
+      <div class="logro-icon">${l.tipo.split(' ')[0]}</div>
+      <div style="flex:1">
+        <div class="logro-title">${l.estudianteNombre} — ${l.tipo}</div>
+        <div class="logro-desc">${l.desc}</div>
+        <div style="font-size:0.75rem;color:#aaa;margin-top:4px;">📅 ${l.fecha}</div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="eliminarLogro(${l.id})">🗑️</button>
+    </div>`).join('');
+}
+
+function eliminarLogro(id) { DB.logros = DB.logros.filter(l => l.id !== id); saveDB(); renderLogros(); showToast('Logro eliminado'); }
+
+// ===================== SEGUIMIENTOS =====================
+function registrarSeguimiento() {
+  const sId = document.getElementById('seg-estudiante').value;
+  const tipo = document.getElementById('seg-tipo').value;
+  const desc = document.getElementById('seg-desc').value.trim();
+  if(!sId || !desc) { showToast('Completa todos los campos', 'error'); return; }
+  const student = DB.users.find(u => u.id == sId);
+  DB.seguimientos.push({ id: Date.now(), estudianteId: sId, estudianteNombre: student.nombre, tipo, desc, fecha: new Date().toLocaleDateString('es-CO') });
+  saveDB();
+  document.getElementById('seg-desc').value='';
+  renderSeguimientos();
+  showToast('📌 Seguimiento registrado');
+}
+
+function renderSeguimientos() {
+  const el = document.getElementById('lista-seguimientos');
+  if(!el) return;
+  if(!DB.seguimientos.length) { el.innerHTML='<div class="empty-state"><div class="empty-icon">📌</div><p>No hay seguimientos registrados</p></div>'; return; }
+  el.innerHTML = DB.seguimientos.map(s => `
+    <div class="seguimiento-row">
+      <div class="seg-date">${s.fecha}</div>
+      <div class="seg-content">
+        <span class="seg-tipo badge badge-blue">${s.tipo}</span>
+        <div class="seg-texto"><strong>${s.estudianteNombre}:</strong> ${s.desc}</div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="eliminarSeguimiento(${s.id})">🗑️</button>
+    </div>`).join('');
+}
+
+function eliminarSeguimiento(id) { DB.seguimientos = DB.seguimientos.filter(s => s.id !== id); saveDB(); renderSeguimientos(); showToast('Seguimiento eliminado'); }
+
+// ===================== MATRICULA =====================
+function registrarMatricula() {
+  const nombre1 = document.getElementById('mat-nombre1').value.trim();
+  const apellido1 = document.getElementById('mat-apellido1').value.trim();
+  const doc = document.getElementById('mat-doc').value.trim();
+  const grado = document.getElementById('mat-grado').value;
+  const acudNombre = document.getElementById('mat-acud-nombre').value.trim();
+  const acudTel = document.getElementById('mat-acud-tel').value.trim();
+  const usuario = document.getElementById('mat-usuario').value.trim();
+  const password = document.getElementById('mat-password').value;
+
+  if(!nombre1 || !apellido1 || !doc || !acudNombre || !acudTel || !usuario || !password) {
+    showToast('Completa los campos obligatorios (*)', 'error'); return;
+  }
+
+  const existeUser = DB.users.find(u => u.usuario === usuario);
+  if(existeUser) { showToast('El usuario ya existe', 'error'); return; }
+
+  const nombre2 = document.getElementById('mat-nombre2').value.trim();
+  const apellido2 = document.getElementById('mat-apellido2').value.trim();
+  const nombreCompleto = [nombre1, nombre2, apellido1, apellido2].filter(Boolean).join(' ');
+
+  const mat = {
+    id: Date.now(),
+    nombre: nombreCompleto,
+    doc: document.getElementById('mat-tipo-doc').value + ' ' + doc,
+    grado,
+    nacimiento: document.getElementById('mat-nacimiento').value,
+    genero: document.getElementById('mat-genero').value,
+    eps: document.getElementById('mat-eps').value,
+    sangre: document.getElementById('mat-sangre').value,
+    direccion: document.getElementById('mat-direccion').value,
+    estrato: document.getElementById('mat-estrato').value,
+    acudNombre,
+    acudDoc: document.getElementById('mat-acud-doc').value,
+    acudTel,
+    acudEmail: document.getElementById('mat-acud-email').value,
+    acudOcup: document.getElementById('mat-acud-ocup').value,
+    instAnterior: document.getElementById('mat-inst-anterior').value,
+    gradoAprobado: document.getElementById('mat-grado-aprobado').value,
+    obs: document.getElementById('mat-obs').value,
+    fecha: new Date().toLocaleDateString('es-CO')
+  };
+
+  DB.matriculas.push(mat);
+  // Also create user account
+  const newUser = { id: Date.now()+1, nombre: nombreCompleto, usuario, password, rol:'student', grado };
+  DB.users.push(newUser);
+  saveDB();
+  limpiarMatricula();
+  renderMatriculas();
+  renderUsuarios();
+  renderBoletinDropdowns();
+  poblarGradosFiltros();
+  updateStats();
+  showToast('✅ Matrícula registrada y usuario creado', 'success');
+}
+
+function limpiarMatricula() {
+  ['mat-nombre1','mat-nombre2','mat-apellido1','mat-apellido2','mat-doc','mat-nacimiento','mat-lugar-nac',
+   'mat-eps','mat-direccion','mat-acud-nombre','mat-acud-doc','mat-acud-tel','mat-acud-email',
+   'mat-acud-ocup','mat-inst-anterior','mat-year-anterior','mat-obs','mat-usuario','mat-password']
+  .forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+}
+
+function renderMatriculas() {
+  const tbody = document.getElementById('tabla-matriculas');
+  if(!tbody) return;
+  if(!DB.matriculas.length) { tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:#aaa">Sin matrículas registradas</td></tr>'; return; }
+  tbody.innerHTML = DB.matriculas.map(m => `
+    <tr>
+      <td><strong>${m.nombre}</strong></td>
+      <td><small>${m.doc}</small></td>
+      <td><span class="badge badge-blue">${m.grado}</span></td>
+      <td>${m.acudNombre}</td>
+      <td>${m.acudTel}</td>
+      <td>
+        <button class="btn btn-secondary btn-sm" onclick="verMatricula(${m.id})">👁️ Ver</button>
+        <button class="btn btn-danger btn-sm" onclick="eliminarMatricula(${m.id})">🗑️</button>
+      </td>
+    </tr>`).join('');
+}
+
+function filtrarMatriculas(q) {
+  const tbody = document.getElementById('tabla-matriculas');
+  const mats = DB.matriculas.filter(m => m.nombre.toLowerCase().includes(q.toLowerCase()) || m.doc.includes(q));
+  if(!mats.length) { tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:#aaa">Sin resultados</td></tr>'; return; }
+  tbody.innerHTML = mats.map(m => `<tr><td><strong>${m.nombre}</strong></td><td><small>${m.doc}</small></td><td><span class="badge badge-blue">${m.grado}</span></td><td>${m.acudNombre}</td><td>${m.acudTel}</td><td><button class="btn btn-secondary btn-sm" onclick="verMatricula(${m.id})">👁️ Ver</button></td></tr>`).join('');
+}
+
+function verMatricula(id) {
+  const m = DB.matriculas.find(x => x.id === id);
+  if(!m) return;
+  openModal('📝 Ficha de Matrícula — ' + m.nombre, `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:0.85rem;">
+      <div><strong>Nombre:</strong> ${m.nombre}</div>
+      <div><strong>Documento:</strong> ${m.doc}</div>
+      <div><strong>Grado:</strong> ${m.grado}</div>
+      <div><strong>Nacimiento:</strong> ${m.nacimiento || 'N/A'}</div>
+      <div><strong>Género:</strong> ${m.genero}</div>
+      <div><strong>EPS:</strong> ${m.eps || 'N/A'}</div>
+      <div><strong>Sangre:</strong> ${m.sangre}</div>
+      <div><strong>Dirección:</strong> ${m.direccion || 'N/A'}</div>
+      <div><strong>Estrato:</strong> ${m.estrato}</div>
+      <div><strong>Acudiente:</strong> ${m.acudNombre}</div>
+      <div><strong>Tel. Acudiente:</strong> ${m.acudTel}</div>
+      <div><strong>Email:</strong> ${m.acudEmail || 'N/A'}</div>
+      <div><strong>Colegio anterior:</strong> ${m.instAnterior || 'N/A'}</div>
+      <div><strong>Grado aprobado:</strong> ${m.gradoAprobado}</div>
+      <div style="grid-column:1/-1"><strong>Observaciones:</strong> ${m.obs || 'Ninguna'}</div>
+      <div><strong>Fecha registro:</strong> ${m.fecha}</div>
+    </div>`);
+}
+
+function eliminarMatricula(id) { if(!confirm('¿Eliminar esta matrícula?')) return; DB.matriculas = DB.matriculas.filter(m => m.id !== id); saveDB(); renderMatriculas(); updateStats(); showToast('Matrícula eliminada'); }
+
+// ===================== USUARIOS =====================
+function crearUsuario() {
+  const nombre = document.getElementById('usr-nombre').value.trim();
+  const usuario = document.getElementById('usr-usuario').value.trim();
+  const pass = document.getElementById('usr-pass').value;
+  const rol = document.getElementById('usr-rol').value;
+  const grado = document.getElementById('usr-grado').value;
+  if(!nombre || !usuario || !pass) { showToast('Completa todos los campos', 'error'); return; }
+  if(DB.users.find(u => u.usuario === usuario)) { showToast('El usuario ya existe', 'error'); return; }
+  DB.users.push({ id: Date.now(), nombre, usuario, password: pass, rol, grado });
+  saveDB();
+  document.getElementById('usr-nombre').value='';
+  document.getElementById('usr-usuario').value='';
+  document.getElementById('usr-pass').value='';
+  renderUsuarios();
+  renderBoletinDropdowns();
+  poblarGradosFiltros();
+  updateStats();
+  showToast('✅ Usuario creado: ' + usuario, 'success');
+}
+
+function renderUsuarios() {
+  const tbody = document.getElementById('tabla-usuarios');
+  if(!tbody) return;
+  tbody.innerHTML = DB.users.map(u => `
+    <tr>
+      <td><strong>${u.nombre}</strong></td>
+      <td><code>${u.usuario}</code></td>
+      <td><span class="badge ${u.rol==='admin'?'badge-gold':'badge-blue'}">${u.rol==='admin'?'👨‍💼 Admin':'🎓 Estudiante'}</span></td>
+      <td>${u.grado}</td>
+      <td>${u.id===1?'<span style="color:#aaa;font-size:0.8rem">Protegido</span>':`<button class="btn btn-danger btn-sm" onclick="eliminarUsuario(${u.id})">🗑️</button>`}</td>
+    </tr>`).join('');
+}
+
+function eliminarUsuario(id) {
+  if(id === 1) { showToast('No puedes eliminar al administrador principal', 'error'); return; }
+  if(!confirm('¿Eliminar este usuario?')) return;
+  DB.users = DB.users.filter(u => u.id !== id);
+  saveDB(); renderUsuarios(); updateStats(); showToast('Usuario eliminado');
+}
+
+// ===================== EXCEL =====================
+const EXCEL_COLS = ['A','B','C','D','E','F','G','H','I','J'];
+let excelRows = 20;
+
+function initExcel() {
+  const grid = document.getElementById('excel-grid');
+  if(!grid) return;
+  let html = `<table><thead><tr><th style="background:#555;width:40px">#</th>${EXCEL_COLS.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+  for(let r=1;r<=excelRows;r++) {
+    html += `<tr><td class="row-header">${r}</td>${EXCEL_COLS.map(c=>`<td><input type="text" id="cell-${c}${r}" placeholder=""></td>`).join('')}</tr>`;
+  }
+  html += '</tbody></table>';
+  grid.innerHTML = html;
+}
+
+function addExcelRow() { excelRows+=5; initExcel(); }
+
+function clearExcel() { if(!confirm('¿Limpiar la hoja?')) return; document.querySelectorAll('[id^="cell-"]').forEach(el=>el.value=''); }
+
+function exportExcel() {
+  let csv = EXCEL_COLS.join(',') + '\n';
+  for(let r=1;r<=excelRows;r++) {
+    csv += EXCEL_COLS.map(c => { const el=document.getElementById(`cell-${c}${r}`); return el?`"${el.value}"`:'' }).join(',') + '\n';
+  }
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download='plantilla-elpando.csv'; a.click();
+  showToast('📥 Exportado como CSV');
+}
+
+// ===================== HIMNO =====================
+let himnoInterval = null;
+let himnoLineIdx = 0;
+let himnoLines = [];
+
+function reproducirHimno() {
+  const texto = document.getElementById('himno-texto').textContent.trim();
+  if(!texto || texto.includes('aún no ha sido')) { showToast('El himno no ha sido agregado aún', 'error'); return; }
+  himnoLines = texto.split('\n');
+  himnoLineIdx = 0;
+  document.getElementById('himno-texto').classList.add('himno-playing');
+  document.getElementById('btn-himno').style.display='none';
+  document.getElementById('btn-pausar-himno').style.display='inline-flex';
+  himnoInterval = setInterval(() => {
+    if(himnoLineIdx >= himnoLines.length) { pausarHimno(); return; }
+    himnoLineIdx++;
+  }, 2000);
+  showToast('🎵 Reproduciendo himno...');
+}
+
+function pausarHimno() {
+  clearInterval(himnoInterval);
+  document.getElementById('himno-texto').classList.remove('himno-playing');
+  document.getElementById('btn-himno').style.display='inline-flex';
+  document.getElementById('btn-pausar-himno').style.display='none';
+}
+
+function guardarHimno() {
+  const texto = document.getElementById('himno-edit-texto').value.trim();
+  if(!texto) { showToast('Escribe la letra del himno', 'error'); return; }
+  DB.himno = texto;
+  saveDB();
+  document.getElementById('himno-texto').textContent = texto;
+  showToast('🎵 Himno guardado', 'success');
+}
+
+function guardarHimnoDesdePersonalizar() {
+  const texto = document.getElementById('himno-edit-pers').value.trim();
+  if(!texto) { showToast('Escribe la letra del himno', 'error'); return; }
+  DB.himno = texto;
+  saveDB();
+  document.getElementById('himno-texto').textContent = texto;
+  if(document.getElementById('himno-edit-texto')) document.getElementById('himno-edit-texto').value = texto;
+  showToast('🎵 Himno guardado', 'success');
+}
+
+// ===================== IA =====================
+async function sendAI() {
+  const input = document.getElementById('ai-input');
+  const msg = input.value.trim();
+  if(!msg) return;
+  input.value = '';
+  addAIMsg(msg, 'user');
+  const loading = addAIMsg('Escribiendo...', 'bot loading');
+  try {
+    const contextInfo = `Eres el asistente educativo de la IED El Pando - Las Montañas del Pando, Colombia. 
+    Materias: ${DB.materias.map(m=>m.nombre).join(', ')}. 
+    Estudiantes registrados: ${DB.users.filter(u=>u.rol==='student').length}.
+    Responde en español, de manera profesional y educativa.`;
+    
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6', max_tokens:600,
+        system: contextInfo,
+        messages:[{role:'user', content: msg}]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.map(c=>c.text||'').join('') || 'No pude generar una respuesta.';
+    loading.remove();
+    addAIMsg(text, 'bot');
+  } catch(e) {
+    loading.remove();
+    addAIMsg('⚠️ Error de conexión. Verifica tu internet e intenta de nuevo.', 'bot');
+  }
+}
+
+function promptIA(text) {
+  document.getElementById('ai-input').value = text;
+  showPage('ia');
+  setTimeout(() => sendAI(), 100);
+}
+
+function addAIMsg(text, cls) {
+  const msgs = document.getElementById('ai-messages');
+  const div = document.createElement('div');
+  div.className = 'ai-msg ' + cls;
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+// ===================== PERSONALIZAR =====================
+function previewColor(input, varName) {
+  document.documentElement.style.setProperty(varName, input.value);
+  const idMap = {'--azul-oscuro':'hex-principal','--azul-cielo':'hex-secundario','--azul-muy-claro':'hex-fondo'};
+  if(idMap[varName]) document.getElementById(idMap[varName]).textContent = input.value;
+}
+
+function aplicarColores() {
+  DB.colors.principal = document.getElementById('color-principal').value;
+  DB.colors.secundario = document.getElementById('color-secundario').value;
+  DB.colors.fondo = document.getElementById('color-fondo').value;
+  saveDB();
+  applyColors();
+  showToast('🎨 Colores aplicados', 'success');
+}
+
+function applyColors() {
+  document.documentElement.style.setProperty('--azul-oscuro', DB.colors.principal);
+  document.documentElement.style.setProperty('--azul-cielo', DB.colors.secundario);
+  document.documentElement.style.setProperty('--azul-muy-claro', DB.colors.fondo);
+}
+
+function resetColores() {
+  DB.colors = { principal:'#1565C0', secundario:'#42A5F5', fondo:'#E3F2FD' };
+  saveDB(); applyColors();
+  document.getElementById('color-principal').value='#1565C0';
+  document.getElementById('color-secundario').value='#42A5F5';
+  document.getElementById('color-fondo').value='#E3F2FD';
+  showToast('🔄 Colores restaurados');
+}
+
+function cargarLogo(input) {
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const url = e.target.result;
+    DB.logoUrl = url;
+    saveDB();
+    applyLogo(url);
+    document.getElementById('logo-preview').innerHTML = `<img src="${url}" style="width:100px;border-radius:8px;margin-top:8px;box-shadow:0 2px 8px rgba(0,0,0,0.15)">`;
+    showToast('🛡️ Logo actualizado', 'success');
+  };
+  reader.readAsDataURL(file);
+}
+
+function applyLogo(url) {
+  ['login-logo-img','header-logo-img'].forEach(id => { const el=document.getElementById(id); if(el) el.src=url; });
+}
+
+function guardarNombre() {
+  DB.schoolName.principal = document.getElementById('pers-nombre').value;
+  DB.schoolName.completo = document.getElementById('pers-nombre-completo').value;
+  DB.schoolName.lema = document.getElementById('pers-lema').value;
+  saveDB();
+  document.getElementById('header-school-name') && (document.getElementById('header-school-name').textContent = DB.schoolName.principal);
+  showToast('🏫 Nombre actualizado', 'success');
+}
+
+// ===================== PORTAL ESTUDIANTE =====================
+function renderEstudiantePortal() {
+  renderNoticiasHome();
+  const uid = currentUser.id;
+  
+  // Promedio
+  if(DB.notas[uid]) {
+    const vals = DB.materias.map(m => {
+      const n = DB.notas[uid][m.id];
+      return n ? parseFloat(n.definitiva || n.normal || '') : NaN;
+    }).filter(v => !isNaN(v));
+    const prom = vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2) : '—';
+    document.getElementById('mi-promedio').textContent = prom;
+  }
+  
+  const misLogros = DB.logros.filter(l => l.estudianteId == uid);
+  document.getElementById('mis-logros-count').textContent = misLogros.length;
+  
+  const misBoletines = DB.boletines.filter(b => b.estudianteId == uid);
+  document.getElementById('mis-boletines-count').textContent = misBoletines.length;
+}
+
+function renderMisNotas() {
+  const el = document.getElementById('mis-notas-content');
+  if(!el) return;
+  const uid = currentUser.id;
+  if(!DB.notas[uid] || !DB.materias.length) { el.innerHTML='<div class="empty-state"><div class="empty-icon">📊</div><p>Aún no tienes notas publicadas</p></div>'; return; }
+  
+  let html = '<table><thead><tr><th>Materia</th><th>Área</th><th>Nota Normal</th><th>Nota Definitiva</th><th>Estado</th></tr></thead><tbody>';
+  DB.materias.forEach(m => {
+    const n = DB.notas[uid][m.id] || { normal:'', definitiva:'' };
+    const def = parseFloat(n.definitiva);
+    const nor = parseFloat(n.normal);
+    const estado = !isNaN(def) ? (def >= 3 ? '<span class="badge badge-green">✅ Aprobó</span>' : '<span class="badge badge-red">❌ Reprobó</span>') : '—';
+    const defClass = !isNaN(def) && def < 3 ? 'style="background:#FFEBEE;font-weight:700"' : '';
+    html += `<tr><td><strong>${m.nombre}</strong></td><td>${m.area}</td><td>${n.normal||'—'}</td><td ${defClass}>${n.definitiva||'—'}</td><td>${estado}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  el.innerHTML = html;
+}
+
+function renderMisBoletines() {
+  const el = document.getElementById('mis-boletines-content');
+  if(!el) return;
+  const boletines = DB.boletines.filter(b => b.estudianteId == currentUser.id);
+  if(!boletines.length) { el.innerHTML='<div class="empty-state"><div class="empty-icon">📋</div><p>No tienes boletines generados aún</p></div>'; return; }
+  el.innerHTML = boletines.map(b => `
+    <div style="border:1px solid var(--azul-claro);border-radius:var(--radio-sm);padding:14px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>${b.periodo}</strong>
+        <span>Promedio: <strong style="color:${parseFloat(b.promedio)>=3?'var(--verde)':'var(--rojo)'}">${b.promedio}</strong></span>
+        <small style="color:#aaa">${b.fecha}</small>
+      </div>
+      <div class="boletin-preview" style="font-size:0.82rem;">${b.html}</div>
+    </div>`).join('');
+}
+
+function renderMisLogros() {
+  const el = document.getElementById('mis-logros-content');
+  if(!el) return;
+  const logros = DB.logros.filter(l => l.estudianteId == currentUser.id);
+  if(!logros.length) { el.innerHTML='<div class="empty-state"><div class="empty-icon">🏆</div><p>Aún no tienes logros registrados</p></div>'; return; }
+  el.innerHTML = logros.map(l => `<div class="logro-card"><div class="logro-icon">${l.tipo.split(' ')[0]}</div><div><div class="logro-title">${l.tipo}</div><div class="logro-desc">${l.desc}</div><div style="font-size:0.75rem;color:#aaa;margin-top:4px;">📅 ${l.fecha}</div></div></div>`).join('');
+}
+
+function renderMisSeguimientos() {
+  const el = document.getElementById('mis-seguimientos-content');
+  if(!el) return;
+  const segs = DB.seguimientos.filter(s => s.estudianteId == currentUser.id);
+  if(!segs.length) { el.innerHTML='<div class="empty-state"><div class="empty-icon">📌</div><p>Sin seguimientos registrados</p></div>'; return; }
+  el.innerHTML = segs.map(s => `<div class="seguimiento-row"><div class="seg-date">${s.fecha}</div><div class="seg-content"><span class="seg-tipo badge badge-blue">${s.tipo}</span><div class="seg-texto">${s.desc}</div></div></div>`).join('');
+}
+
+function guardarMiNombre() {
+  const nombre = document.getElementById('mi-nombre-completo').value.trim();
+  if(!nombre) { showToast('Escribe tu nombre', 'error'); return; }
+  const idx = DB.users.findIndex(u => u.id === currentUser.id);
+  if(idx !== -1) { DB.users[idx].nombre = nombre; currentUser.nombre = nombre; }
+  saveDB();
+  document.getElementById('student-welcome').textContent = '¡Hola, ' + nombre + '! 🎓';
+  document.getElementById('user-badge').textContent = '👤 ' + nombre.split(' ')[0];
+  showToast('✅ Nombre actualizado', 'success');
+}
+
+// ===================== MODAL =====================
+function openModal(title, body) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = body;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+// ===================== TOAST =====================
+function showToast(msg, type='') {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast show' + (type ? ' ' + type : '');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ===================== PWA =====================
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+
+function installPWA() {
+  if(deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.then(() => { deferredPrompt=null; document.getElementById('install-banner').classList.remove('show'); }); }
+  else { showToast('Para instalar: usa el menú de tu navegador → "Añadir a pantalla inicio"'); }
+}
+
+// ===================== LOADING =====================
+function startLoading() {
+  const messages = [
+    'Iniciando plataforma...','Cargando módulos académicos...','Conectando con la base de datos...',
+    'Cargando panel de notas...','Preparando boletines...','Activando IA educativa...',
+    'Configurando usuarios...','Cargando módulo de matrícula...','Aplicando tema institucional...',
+    'Verificando seguridad...','Listo para ingresar ✅'
+  ];
+  let pct = 0;
+  let msgIdx = 0;
+  const bar = document.getElementById('loading-bar');
+  const pctEl = document.getElementById('loading-pct');
+  const msgEl = document.getElementById('loading-msg');
+  
+  const interval = setInterval(() => {
+    pct += Math.random() * 12 + 3;
+    if(pct > 100) pct = 100;
+    bar.style.width = pct + '%';
+    pctEl.textContent = Math.round(pct) + '%';
+    msgIdx = Math.floor(pct / 10);
+    if(msgIdx < messages.length) msgEl.textContent = messages[msgIdx];
+    
+    if(pct >= 100) {
+      clearInterval(interval);
+      setTimeout(() => {
+        document.getElementById('loading-screen').style.display='none';
+        document.getElementById('login-screen').style.display='flex';
+        applyColors();
+      }, 600);
+    }
+  }, 180);
+}
+
+// ===================== INIT =====================
+loadDB();
+applyColors();
+startLoading();
+</script>
+</body>
+</html>
